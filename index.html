@@ -1,0 +1,3213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rijuta Kundu — Deep-Sea Portfolio</title>
+  <meta name="description" content="Portfolio of Rijuta Kundu — First-year B.Tech AI & ML student exploring Python, Machine Learning, and Software Engineering." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. CSS VARIABLES & RESET
+       ========================================================================== */
+    :root {
+      --ocean-surface: #0A2463;
+      --ocean-mid: #051129;
+      --ocean-abyss: #020617;
+
+      --cyan-bio: #38BDF8;
+      --cyan-bright: #22D3EE;
+      --seafoam: #99F6E4;
+
+      --text-primary: #F0F9FF;
+      --text-secondary: #BAE6FD;
+      --text-muted: #7DD3FC;
+      --text-dim: rgba(186, 230, 253, 0.65);
+
+      --glass-bg: rgba(10, 36, 99, 0.25);
+      --glass-bg-hover: rgba(10, 36, 99, 0.38);
+      --glass-border: rgba(56, 189, 248, 0.15);
+      --glass-border-hover: rgba(34, 211, 238, 0.4);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Space Grotesk', 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --depth-ratio: 0; /* Updated via JS (0.0 at top -> 1.0 at bottom) */
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--ocean-abyss);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      /* Base background dynamically interpolated by JS for 60fps smooth descent */
+      background: linear-gradient(180deg, #0A2463 0%, #051129 50%, #020617 100%);
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    ::selection {
+      background: rgba(34, 211, 238, 0.3);
+      color: var(--seafoam);
+    }
+
+    /* ==========================================================================
+       2. FIXED ATMOSPHERIC LAYERS (BACKGROUND, GOD RAYS, CAUSTICS, CANVAS)
+       ========================================================================== */
+
+    /* Dynamic scroll-interpolated ocean backdrop */
+    .ocean-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, #0A2463 0%, #071947 50%, #040E26 100%);
+      will-change: background;
+    }
+
+    /* Subtle radial ambient glow near the surface */
+    .surface-glow {
+      position: fixed;
+      top: -20vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120vw;
+      height: 75vh;
+      background: radial-gradient(
+        ellipse at 50% 0%,
+        rgba(56, 189, 248, 0.22) 0%,
+        rgba(34, 211, 238, 0.08) 40%,
+        transparent 75%
+      );
+      pointer-events: none;
+      z-index: 1;
+      opacity: calc(1 - var(--depth-ratio) * 1.4);
+      will-change: opacity;
+    }
+
+    /* Diagonal God Rays near top Sunlight Zone */
+    .god-rays-container {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+      mix-blend-mode: screen;
+      opacity: calc(max(0, 1 - var(--depth-ratio) * 2.2));
+      will-change: opacity;
+    }
+
+    .god-ray {
+      position: absolute;
+      top: -25%;
+      width: 22vw;
+      height: 140vh;
+      background: linear-gradient(
+        180deg,
+        rgba(153, 246, 228, 0.16) 0%,
+        rgba(56, 189, 248, 0.07) 45%,
+        transparent 85%
+      );
+      filter: blur(22px);
+      transform-origin: top center;
+      animation: raySway 14s ease-in-out infinite alternate;
+    }
+
+    .god-ray:nth-child(1) {
+      left: 8%;
+      width: 18vw;
+      transform: rotate(18deg);
+      animation-duration: 16s;
+    }
+
+    .god-ray:nth-child(2) {
+      left: 34%;
+      width: 26vw;
+      transform: rotate(22deg);
+      animation-duration: 19s;
+      animation-delay: -5s;
+      opacity: 0.85;
+    }
+
+    .god-ray:nth-child(3) {
+      left: 65%;
+      width: 20vw;
+      transform: rotate(15deg);
+      animation-duration: 15s;
+      animation-delay: -9s;
+      opacity: 0.7;
+    }
+
+    @keyframes raySway {
+      0% { transform: rotate(15deg) translateX(-2vw) scaleX(0.95); opacity: 0.55; }
+      50% { transform: rotate(21deg) translateX(2vw) scaleX(1.08); opacity: 0.9; }
+      100% { transform: rotate(17deg) translateX(-1vw) scaleX(1); opacity: 0.65; }
+    }
+
+    /* Ultra-subtle SVG feTurbulence Caustics Overlay (opacity ~0.04) */
+    .caustics-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: calc(0.045 * max(0, 1 - var(--depth-ratio) * 1.8));
+      mix-blend-mode: screen;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='caustic'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018' numOctaves='3' seed='4'%3E%3Canimate attributeName='baseFrequency' dur='22s' values='0.018;0.024;0.018' repeatCount='indefinite'/%3E%3C/feTurbulence%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.22  0 0 0 0 0.75  0 0 0 0 0.97  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23caustic)'/%3E%3C/svg%3E");
+      background-size: 600px 600px;
+      animation: causticDrift 30s linear infinite;
+    }
+
+    @keyframes causticDrift {
+      0% { background-position: 0 0; }
+      100% { background-position: 600px 300px; }
+    }
+
+    /* Full-screen Marine Snow, Micro-Bubbles & Bioluminescent Flashlight Canvas */
+    #ocean-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Sonar Ping Expanding Rings Layer */
+    .sonar-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .sonar-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px solid rgba(34, 211, 238, 0.75);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35), inset 0 0 18px rgba(153, 246, 228, 0.18);
+      transform: translate(-50%, -50%) scale(0);
+      animation: sonarExpand 2.2s cubic-bezier(0.12, 0.72, 0.24, 1) forwards;
+    }
+
+    @keyframes sonarExpand {
+      0% {
+        width: 20px;
+        height: 20px;
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        width: 180vmax;
+        height: 180vmax;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    /* ==========================================================================
+       3. TOP NAVIGATION & AUDIO / SONAR CONTROLS
+       ========================================================================== */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.15rem 2rem;
+      pointer-events: none;
+    }
+
+    .brand-pill,
+    .audio-toggle,
+    .nav-links {
+      pointer-events: auto;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(10, 36, 99, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      text-decoration: none;
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.92rem;
+      letter-spacing: 0.02em;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .brand-pill:hover {
+      border-color: var(--glass-border-hover);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan-bright);
+      box-shadow: 0 0 10px var(--cyan-bright);
+      animation: pulseDot 2.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem;
+      border-radius: 999px;
+      background: rgba(10, 36, 99, 0.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+    }
+
+    .nav-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--seafoam);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .audio-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(10, 36, 99, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .audio-toggle:hover {
+      border-color: var(--glass-border-hover);
+      color: var(--seafoam);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.2);
+    }
+
+    .audio-toggle[aria-pressed="true"] {
+      border-color: rgba(34, 211, 238, 0.55);
+      color: var(--seafoam);
+      background: rgba(34, 211, 238, 0.14);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .eq-bar {
+      width: 2px;
+      height: 4px;
+      background: currentColor;
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .audio-toggle[aria-pressed="true"] .eq-bar {
+      animation: eqDance 0.9s ease-in-out infinite alternate;
+    }
+    .audio-toggle[aria-pressed="true"] .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .audio-toggle[aria-pressed="true"] .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes eqDance {
+      0% { height: 3px; }
+      100% { height: 12px; }
+    }
+
+    /* ==========================================================================
+       4. FIXED DEPTH METER HUD (RIGHT EDGE)
+       ========================================================================== */
+    .depth-hud {
+      position: fixed;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .depth-readout {
+      text-align: right;
+      padding: 0.65rem 0.85rem;
+      border-radius: 12px;
+      background: rgba(5, 17, 41, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+    }
+
+    .depth-meters {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--cyan-bright);
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
+    }
+
+    .depth-zone-name {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--seafoam);
+      opacity: 0.9;
+      margin-top: 0.15rem;
+    }
+
+    .depth-track {
+      position: relative;
+      width: 3px;
+      height: 190px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      overflow: visible;
+    }
+
+    .depth-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--seafoam), var(--cyan-bio));
+      box-shadow: 0 0 10px var(--cyan-bio);
+    }
+
+    .depth-thumb {
+      position: absolute;
+      left: 50%;
+      top: 0%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--seafoam);
+      border: 2px solid var(--ocean-abyss);
+      box-shadow: 0 0 14px var(--cyan-bright);
+      transform: translate(-50%, -50%);
+    }
+
+    /* ==========================================================================
+       5. MAIN CONTENT LAYOUT & OCEAN ZONE SECTIONS
+       ========================================================================== */
+    main {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+    }
+
+    .zone-section {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7.5rem 2rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .zone-header {
+      margin-bottom: 2.75rem;
+    }
+
+    .zone-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--seafoam);
+      margin-bottom: 1rem;
+    }
+
+    .zone-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.5vw, 3.35rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 0.85rem;
+    }
+
+    .zone-title .accent {
+      background: linear-gradient(120deg, var(--seafoam), var(--cyan-bio));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .zone-subtitle {
+      max-width: 640px;
+      font-size: 1.05rem;
+      color: var(--text-dim);
+    }
+
+    /* ==========================================================================
+       6. GLASSMORPHISM & BUOYANT FLOATING CARDS
+       ========================================================================== */
+    .glass-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(153, 246, 228, 0.08);
+      transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .glass-card:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-hover);
+      box-shadow: 0 26px 60px rgba(2, 6, 23, 0.65), 0 0 30px rgba(56, 189, 248, 0.14);
+    }
+
+    /* Staggered Buoyant Float Animation */
+    .buoyant {
+      animation: floatBuoyant 7s ease-in-out infinite;
+    }
+    .buoyant-delay-1 { animation-delay: -1.5s; animation-duration: 7.5s; }
+    .buoyant-delay-2 { animation-delay: -3.2s; animation-duration: 8.2s; }
+    .buoyant-delay-3 { animation-delay: -4.8s; animation-duration: 6.8s; }
+
+    @keyframes floatBuoyant {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.75rem;
+    }
+
+    /* ==========================================================================
+       7. SECTION-SPECIFIC STYLES
+       ========================================================================== */
+
+    /* Zone 1: Sunlight Zone (Hero & Rijuta's Introduction) */
+    .hero-card {
+      padding: clamp(2rem, 4vw, 3.25rem);
+      max-width: 860px;
+    }
+
+    .hero-greeting {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--cyan-bright);
+      letter-spacing: 0.06em;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5.5vw, 4.1rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.4rem;
+      background: linear-gradient(135deg, #FFFFFF 20%, var(--seafoam) 65%, var(--cyan-bio) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-bio {
+      font-size: clamp(1.03rem, 1.4vw, 1.16rem);
+      color: var(--text-secondary);
+      line-height: 1.75;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    /* Buttons */
+    .btn-primary,
+    .btn-sonar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.82rem 1.45rem;
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(34, 211, 238, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--text-primary);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.18);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.38), rgba(34, 211, 238, 0.28));
+      border-color: var(--seafoam);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(34, 211, 238, 0.3);
+    }
+
+    .btn-sonar {
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(153, 246, 228, 0.3);
+      color: var(--seafoam);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .btn-sonar:hover {
+      border-color: var(--seafoam);
+      background: rgba(34, 211, 238, 0.15);
+      box-shadow: 0 0 24px rgba(153, 246, 228, 0.25);
+    }
+
+    .btn-sonar.pinged {
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.45);
+    }
+
+    /* Card internals */
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cyan-bio);
+      margin-bottom: 0.6rem;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .card-text {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      margin-bottom: 1.25rem;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: var(--text-secondary);
+    }
+
+    .tag--learning {
+      background: rgba(153, 246, 228, 0.1);
+      border-color: rgba(153, 246, 228, 0.28);
+      color: var(--seafoam);
+    }
+
+    .info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .info-list li {
+      position: relative;
+      padding-left: 1.1rem;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    .info-list li::before {
+      content: "›";
+      position: absolute;
+      left: 0;
+      color: var(--cyan-bright);
+      font-weight: 700;
+    }
+
+    .info-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 0.12rem 0.42rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: var(--seafoam);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-card {
+      padding: 1.5rem;
+    }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 0.45rem;
+      background: linear-gradient(120deg, var(--seafoam), var(--cyan-bio));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .stat-label {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       6B. INTERACTIVE LEARNING & SKILLS TRACKER (KANBAN BOARD)
+       ========================================================================== */
+    .tracker-shell {
+      margin-top: 2.25rem;
+      padding: 1.5rem;
+      border-radius: 22px;
+      background: rgba(5, 17, 41, 0.48);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
+    }
+
+    .tracker-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+    }
+
+    .tracker-brand {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tracker-heading {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tracker-stat-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(10, 36, 99, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: var(--text-secondary);
+    }
+
+    .tracker-stat-pill.complete {
+      color: var(--seafoam);
+      border-color: rgba(153, 246, 228, 0.35);
+      background: rgba(34, 211, 238, 0.12);
+    }
+
+    .tracker-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .tracker-search,
+    .tracker-select {
+      background: rgba(2, 6, 23, 0.6);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      padding: 0.52rem 0.85rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tracker-search {
+      width: 210px;
+    }
+
+    .tracker-search::placeholder {
+      color: var(--text-dim);
+    }
+
+    .tracker-search:focus,
+    .tracker-select:focus {
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.16);
+    }
+
+    .btn-add-topic {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(153, 246, 228, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(153, 246, 228, 0.25));
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-add-topic:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(34, 211, 238, 0.28);
+    }
+
+    /* Unified Skills Flat Grid */
+    .skills-flat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    /* Status indicator strip on each card */
+    .skill-card[data-status="to_learn"] {
+      border-left: 3px solid rgba(56, 189, 248, 0.7);
+    }
+    .skill-card[data-status="learning"] {
+      border-left: 3px solid rgba(251, 191, 36, 0.7);
+    }
+    .skill-card[data-status="learned"] {
+      border-left: 3px solid rgba(52, 211, 153, 0.7);
+    }
+
+    /* Inline status badge shown on card top row */
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.18rem 0.52rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .status-pill.to_learn {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan-bio);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .status-pill.learning {
+      background: rgba(251, 191, 36, 0.13);
+      color: #FBBF24;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    .status-pill.learned {
+      background: rgba(52, 211, 153, 0.13);
+      color: #34D399;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    /* Individual Skill / Concept Card */
+    .skill-card {
+      padding: 1.1rem;
+      border-radius: 14px;
+      background: rgba(10, 36, 99, 0.28);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .skill-card:hover {
+      background: rgba(10, 36, 99, 0.42);
+      border-color: rgba(34, 211, 238, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .skill-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .skill-title {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .priority-badge {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      text-transform: lowercase;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .priority-high {
+      background: rgba(248, 113, 113, 0.16);
+      color: #FCA5A5;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+
+    .priority-medium {
+      background: rgba(251, 191, 36, 0.16);
+      color: #FDE68A;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .priority-low {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6EE7B7;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .skill-desc {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      margin-bottom: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .skill-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .skill-progress-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.7);
+      overflow: hidden;
+      margin-bottom: 0.45rem;
+    }
+
+    .skill-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan-bio), var(--seafoam));
+      transition: width 0.25s ease;
+    }
+
+    .skill-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .skill-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .skill-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--seafoam);
+      border: 2px solid var(--ocean-abyss);
+      box-shadow: 0 0 8px var(--cyan-bright);
+      cursor: pointer;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .skill-tag {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      padding: 0.18rem 0.48rem;
+      border-radius: 5px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      color: var(--text-secondary);
+    }
+
+    .skill-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid rgba(56, 189, 248, 0.1);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+
+    .skill-status-select {
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 0.18rem 0.35rem;
+      cursor: pointer;
+    }
+
+    .skill-delete-btn {
+      background: transparent;
+      border: none;
+      color: rgba(186, 230, 253, 0.45);
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .skill-delete-btn:hover {
+      color: #FCA5A5;
+      background: rgba(248, 113, 113, 0.12);
+    }
+
+    /* Add Concept Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px;
+      padding: 1.75rem;
+      background: rgba(5, 17, 41, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 28px 70px rgba(2, 6, 23, 0.85), 0 0 36px rgba(34, 211, 238, 0.15);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: var(--text-secondary);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .form-field label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      padding: 0.55rem 0.75rem;
+      outline: none;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-color: var(--cyan-bright);
+    }
+
+    @media (max-width: 960px) {
+      .skills-flat-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      }
+      .tracker-search {
+        width: 100%;
+      }
+    }
+
+    /* Hidden Deep-Sea Telemetry revealed by Sonar Ping */
+    .sonar-telemetry {
+      margin-top: 1.1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed rgba(56, 189, 248, 0.25);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--seafoam);
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.55s ease, opacity 0.45s ease, margin-top 0.35s ease;
+    }
+
+    body.sonar-revealed .sonar-telemetry {
+      max-height: 160px;
+      opacity: 1;
+    }
+
+    .connect-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      transition: max-height 0.45s ease, opacity 0.4s ease, margin-top 0.35s ease;
+    }
+
+    body.sonar-revealed .connect-links,
+    .connect-links.revealed {
+      max-height: 120px;
+      opacity: 1;
+      margin-top: 1.5rem;
+    }
+
+    .telemetry-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.2rem 0;
+    }
+
+    .telemetry-label {
+      color: var(--text-dim);
+    }
+
+    /* Abyssal Footer / Contact Card */
+    .abyss-card {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: clamp(2.25rem, 5vw, 3.5rem);
+    }
+
+    .abyss-hint {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 1.75rem;
+    }
+
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .scroll-arrow {
+      display: inline-block;
+      animation: bounceDown 2s ease-in-out infinite;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+
+    /* ==========================================================================
+       8. RESPONSIVE & ACCESSIBILITY
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .nav-links {
+        display: none;
+      }
+      .depth-hud {
+        right: 0.75rem;
+        top: auto;
+        bottom: 1rem;
+        transform: none;
+      }
+      .depth-track {
+        display: none;
+      }
+      .zone-section {
+        padding: 6rem 1.25rem;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .top-bar {
+        padding: 0.9rem 1rem;
+      }
+      .glass-card {
+        padding: 1.45rem;
+      }
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-primary, .btn-sonar {
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .buoyant, .god-ray, .caustics-overlay, .scroll-arrow, .brand-dot {
+        animation: none !important;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Atmospheric Ocean Layers -->
+  <div class="ocean-backdrop" id="oceanBackdrop" aria-hidden="true"></div>
+  <div class="surface-glow" aria-hidden="true"></div>
+  <div class="god-rays-container" aria-hidden="true">
+    <div class="god-ray"></div>
+    <div class="god-ray"></div>
+    <div class="god-ray"></div>
+  </div>
+  <div class="caustics-overlay" aria-hidden="true"></div>
+
+  <!-- Full-screen Marine Snow, Micro-Bubbles & Bioluminescent Cursor Flashlight -->
+  <canvas id="ocean-canvas" aria-hidden="true"></canvas>
+
+  <!-- Expanding Sonar Rings Layer -->
+  <div class="sonar-layer" id="sonarLayer" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Opt-In Web Audio Ambience Toggle -->
+  <header class="top-bar">
+    <a href="#sunlight" class="brand-pill">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>RIJUTA KUNDU</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Ocean Zones">
+      <a href="#sunlight" class="active" data-zone-link="sunlight">Intro</a>
+      <a href="#twilight" data-zone-link="twilight">About</a>
+      <a href="#midnight" data-zone-link="midnight">Projects</a>
+      <a href="#opensource" data-zone-link="opensource">Open Source</a>
+      <a href="#abyssal" data-zone-link="abyssal">Connect</a>
+    </nav>
+
+    <button
+      id="audioToggle"
+      class="audio-toggle"
+      type="button"
+      aria-pressed="false"
+      aria-label="Toggle underwater ambience audio"
+    >
+      <span class="eq-bars" aria-hidden="true">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </span>
+      <span id="audioLabel">AUDIO: OFF</span>
+    </button>
+  </header>
+
+  <!-- Fixed Minimalist Depth Meter HUD -->
+  <aside class="depth-hud" aria-label="Ocean Depth Meter">
+    <div class="depth-readout">
+      <div class="depth-meters" id="depthValue">0 m</div>
+      <div class="depth-zone-name" id="depthZone">Sunlight Zone</div>
+    </div>
+    <div class="depth-track" aria-hidden="true">
+      <div class="depth-fill" id="depthFill"></div>
+      <div class="depth-thumb" id="depthThumb"></div>
+    </div>
+  </aside>
+
+  <!-- Scrollable 4-Zone Deep-Sea Content -->
+  <main>
+
+    <!-- ====================================================================
+         ZONE 1: SUNLIGHT ZONE (0m - 200m) — INTRODUCTION
+         ==================================================================== -->
+    <section id="sunlight" class="zone-section" data-zone="Sunlight Zone">
+      <div class="container">
+        <div class="glass-card hero-card buoyant tilt-card">
+          <div class="zone-badge">
+            <span>000m – 200m</span>
+            <span>•</span>
+            <span>Epipelagic / Sunlight Zone</span>
+          </div>
+
+          <div class="hero-greeting">// SURFACE TELEMETRY INITIALIZED</div>
+          <h1 class="hero-name">Hi, I am Rijuta Kundu</h1>
+
+          <p class="hero-bio">
+            I'm a first-year <strong>B.Tech student in Artificial Intelligence and Machine Learning</strong> at <strong>Newton School of Technology</strong> (degree awarded by Ajeenkya DY Patil University, Class of 2030). My technical focus spans <strong>Python</strong>, <strong>web development (HTML, CSS, JavaScript)</strong>, and <strong>test-driven software engineering</strong>.
+          </p>
+          <p class="hero-bio">
+            I am targeting <strong>Software Engineer</strong> and <strong>Web Developer</strong> internships next year by shipping browser-based AI tools and contributing tested Python labs to open-source repositories, with a long-term goal of pursuing a Master's degree.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#twilight" class="btn-primary">
+              <span>Begin Descent</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+            <button type="button" class="btn-sonar sonar-trigger">
+              <span>◎</span>
+              <span>Emit Sonar Ping</span>
+            </button>
+          </div>
+
+          <div class="sonar-telemetry">
+            <div class="telemetry-line">
+              <span class="telemetry-label">VESSEL STATUS</span>
+              <span>FIRST-YEAR B.TECH (AI &amp; ML)</span>
+            </div>
+            <div class="telemetry-line">
+              <span class="telemetry-label">PRIMARY STACK</span>
+              <span>PYTHON // ML // SOFTWARE ENG</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-cue">
+          <span class="scroll-arrow">↓</span>
+          <span>Scroll to dive deeper</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ZONE 2: TWILIGHT ZONE (200m - 1,000m) — ABOUT ME
+         ==================================================================== -->
+    <section id="twilight" class="zone-section" data-zone="Twilight Zone">
+      <div class="container">
+        <header class="zone-header">
+          <div class="zone-badge">
+            <span>200m – 1,000m</span>
+            <span>•</span>
+            <span>Mesopelagic / Twilight Zone</span>
+          </div>
+          <h2 class="zone-title">About <span class="accent">Me</span></h2>
+          <p class="zone-subtitle" style="color: var(--seafoam); font-weight: 600; margin-bottom: 0.55rem;">
+            &ldquo;Stay curious. Build relentlessly. Evolve constantly.&rdquo;
+          </p>
+          <p class="zone-subtitle" style="margin-bottom: 0.65rem;">
+            This is a mindset I try to carry with me. I'm someone who wants to keep asking questions, exploring ideas, and learning things beyond what I'm already familiar with.
+          </p>
+          <p class="zone-subtitle">
+            Technology has always interested me—I enjoy exploring new tools, diving into emerging fields, and building a strong foundation in AI, ML, and software engineering.
+          </p>
+        </header>
+
+        <div class="card-grid">
+          <!-- Card 1: Education & Focus -->
+          <article class="glass-card buoyant buoyant-delay-1 tilt-card">
+            <div class="card-kicker">01 // BACKGROUND</div>
+            <h3 class="card-title">Education &amp; Interests</h3>
+            <ul class="info-list">
+              <li>
+                <span class="info-label">Current Degree</span>
+                First-year B.Tech student (Expected Graduation: 2030)
+              </li>
+              <li>
+                <span class="info-label">Institution</span>
+                Newton School of Technology
+              </li>
+              <li>
+                <span class="info-label">University</span>
+                Degree awarded by Ajeenkya DY Patil University
+              </li>
+              <li>
+                <span class="info-label">CGPA</span>
+                Yet to come (expected 8+)
+              </li>
+              <li>
+                <span class="info-label">Focus Areas</span>
+                AI, Machine Learning, software engineering, and exploring new technologies
+              </li>
+            </ul>
+            <div class="sonar-telemetry">
+              <div class="telemetry-line">
+                <span class="telemetry-label">CLASS OF</span>
+                <span>2030 // FIRST-YEAR</span>
+              </div>
+              <div class="telemetry-line">
+                <span class="telemetry-label">TRACK</span>
+                <span>B.TECH AI &amp; ML</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Career Aspirations -->
+          <article class="glass-card buoyant buoyant-delay-2 tilt-card">
+            <div class="card-kicker">02 // TRAJECTORY</div>
+            <h3 class="card-title">Goals &amp; Aspirations</h3>
+            <ul class="info-list">
+              <li>
+                <span class="info-label">Build &amp; Ship</span>
+                Build as many practical projects as possible to sharpen engineering skills and turn ideas into real applications.
+              </li>
+              <li>
+                <span class="info-label">Target Roles (Next Year)</span>
+                Secure a <strong>Software Engineer</strong> or <strong>Web Developer</strong> internship to gain hands-on industry experience.
+              </li>
+              <li>
+                <span class="info-label">Long-Term</span>
+                Pursue a Master's degree in the future to deepen expertise.
+              </li>
+            </ul>
+            <div class="sonar-telemetry">
+              <div class="telemetry-line">
+                <span class="telemetry-label">TARGET ROLES</span>
+                <span>SWE // WEB DEVELOPER INTERN</span>
+              </div>
+              <div class="telemetry-line">
+                <span class="telemetry-label">LONG-TERM TARGET</span>
+                <span>MASTER'S DEGREE</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Verified Milestones (Dated & Linked) -->
+          <article class="glass-card buoyant buoyant-delay-3 tilt-card">
+            <div class="card-kicker">03 // VERIFIED MILESTONES</div>
+            <h3 class="card-title">Verified Accomplishments</h3>
+            <ul class="info-list">
+              <li>
+                <span class="info-label">Nov 2026 • S&amp;AI Open Source</span>
+                Completed 10 issue-based Python applied labs with <code class="inline-code">unittest</code> suites &amp; PRs in <a href="https://github.com/rijutak200/30-Days-Of-Python" target="_blank" rel="noopener noreferrer" style="color: var(--seafoam); text-decoration: underline;">rijutak200/30-Days-Of-Python ↗</a>
+              </li>
+              <li>
+                <span class="info-label">2026 • Deployed AI Web Apps</span>
+                Built and shipped <a href="https://github.com/rijutak200/GroqTypeLab" target="_blank" rel="noopener noreferrer" style="color: var(--seafoam); text-decoration: underline;">GroqTypeLab ↗</a> and <a href="https://github.com/rijutak200/perplexityExplorerLab" target="_blank" rel="noopener noreferrer" style="color: var(--seafoam); text-decoration: underline;">perplexityExplorerLab ↗</a> with full documentation.
+              </li>
+            </ul>
+            <div class="sonar-telemetry">
+              <div class="telemetry-line">
+                <span class="telemetry-label">OPEN SOURCE</span>
+                <span>10 VERIFIED PRS (NOV 2026)</span>
+              </div>
+              <div class="telemetry-line">
+                <span class="telemetry-label">DEPLOYMENTS</span>
+                <span>2 LIVE WEB APPS (2026)</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Interactive 3-Column Skills & Learning Tracker -->
+        <div class="tracker-shell" id="skillsTracker">
+          <div class="tracker-toolbar">
+            <div class="tracker-brand">
+              <div class="tracker-heading">
+                <span>◈</span>
+                <span>Skills &amp; Learning Tracker</span>
+              </div>
+              <span class="tracker-stat-pill" id="trackerTotalPill">0 Topics</span>
+              <span class="tracker-stat-pill complete" id="trackerAvgPill">0% Complete</span>
+            </div>
+
+            <div class="tracker-controls">
+              <input
+                type="search"
+                id="trackerSearch"
+                class="tracker-search"
+                placeholder="Search skills or concepts..."
+                aria-label="Search skills or concepts"
+              />
+              <select id="trackerCategoryFilter" class="tracker-select" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+                <option value="Programming">Programming</option>
+                <option value="Web Development">Web Development</option>
+                <option value="AI/ML">AI / ML</option>
+                <option value="Tools">Tools</option>
+                <option value="Concepts">Concepts</option>
+              </select>
+              <button type="button" id="openAddConceptBtn" class="btn-add-topic">
+                <span>+</span>
+                <span>Add Concept</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="skills-flat-grid" id="skillsFlatGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ZONE 3: MIDNIGHT ZONE (1,000m - 3,000m) — PROJECTS & SONAR PING
+         ==================================================================== -->
+    <section id="midnight" class="zone-section" data-zone="Midnight Zone">
+      <div class="container">
+        <header class="zone-header">
+          <div class="zone-badge">
+            <span>1,000m – 3,000m</span>
+            <span>•</span>
+            <span>Bathypelagic / Midnight Zone</span>
+          </div>
+          <h2 class="zone-title">Featured <span class="accent">Projects</span></h2>
+          <p class="zone-subtitle">
+            Live web applications I've built and deployed—exploring fast AI interfaces and interactive developer tools.
+          </p>
+          <div style="margin-top: 1.5rem;">
+            <button type="button" class="btn-sonar sonar-trigger">
+              <span>◎</span>
+              <span>Emit Sonar Ping &amp; Reveal Telemetry</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="card-grid">
+          <article class="glass-card buoyant buoyant-delay-1 tilt-card">
+            <div class="card-kicker">PROJECT // 01 • SOLO BUILD</div>
+            <h3 class="card-title">GroqType ⚡</h3>
+            <p class="card-text">
+              A lightweight, Groq-inspired chat playground that runs entirely in your browser — no build step, no dependencies to install.
+            </p>
+            <ul class="info-list" style="margin-bottom: 1rem;">
+              <li>
+                <span class="info-label">Problem Statement</span>
+                Testing Groq-hosted LLMs and tuning inference parameters usually requires setting up a backend or installing heavy SDKs.
+              </li>
+              <li>
+                <span class="info-label">Solution Architecture</span>
+                Monolithic single-file client-side app (<code class="inline-code">index.html</code>) using browser <code class="inline-code">localStorage</code> (up to 30 chat sessions &amp; API key), direct SSE streaming to <code class="inline-code">api.groq.com</code>, live Temperature/Max-Token/Reasoning controls, and client-side token-usage metrics.
+              </li>
+              <li>
+                <span class="info-label">Individual Contribution</span>
+                Solo-developed end-to-end (UI layout, SSE streaming client, parameter controls, and documentation).
+              </li>
+            </ul>
+            <div class="tag-row" style="margin-bottom: 1.25rem;">
+              <span class="tag">HTML5</span>
+              <span class="tag">CSS3</span>
+              <span class="tag">Vanilla JS</span>
+              <span class="tag">SSE Streaming</span>
+              <span class="tag">localStorage</span>
+              <span class="tag">marked.js</span>
+              <span class="tag">highlight.js</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+              <a href="https://github.com/rijutak200/GroqTypeLab" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.58rem 1.05rem; font-size: 0.85rem;">
+                <span>GitHub Repo &amp; Docs</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a href="https://groqtypelab.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn-sonar" style="padding: 0.58rem 1.05rem; font-size: 0.85rem;">
+                <span>Live App</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <div class="sonar-telemetry">
+              <div class="telemetry-line">
+                <span class="telemetry-label">REPOSITORY</span>
+                <span>rijutak200/GroqTypeLab</span>
+              </div>
+              <div class="telemetry-line">
+                <span class="telemetry-label">LIVE ENDPOINT</span>
+                <span>groqtypelab.vercel.app</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="glass-card buoyant buoyant-delay-2 tilt-card">
+            <div class="card-kicker">PROJECT // 02 • SOLO BUILD</div>
+            <h3 class="card-title">🌿 Perplexity Explorer</h3>
+            <p class="card-text">
+              An interactive, educational web exploration into Language Model uncertainty, token-level conditional probability, surprisal, and perplexity — wrapped in a pastel green botanical aesthetic with blooming flower animations.
+            </p>
+            <ul class="info-list" style="margin-bottom: 1rem;">
+              <li>
+                <span class="info-label">Problem Statement</span>
+                Language-model perplexity, conditional token probability, and surprisal are abstract mathematical concepts that are hard to intuit from static formulas alone.
+              </li>
+              <li>
+                <span class="info-label">Solution Architecture</span>
+                Modular client-side engine (<code class="inline-code">index.html</code>, <code class="inline-code">styles.css</code>, <code class="inline-code">app.js</code>, Vite) coordinating a token-by-token reader, Top-8 next-token predictor, "Try It By Hand" sandbox, 3-step perplexity arithmetic breakdown, SVG creepers, Canvas petal bursts, and Web Audio chimes.
+              </li>
+              <li>
+                <span class="info-label">Individual Contribution</span>
+                Solo-developed end-to-end (interactive math engine, botanical UI/animations, Canvas/Web Audio effects, and README).
+              </li>
+            </ul>
+            <div class="tag-row" style="margin-bottom: 1.25rem;">
+              <span class="tag">HTML5</span>
+              <span class="tag">CSS3</span>
+              <span class="tag">JavaScript</span>
+              <span class="tag">HTML5 Canvas</span>
+              <span class="tag">Web Audio API</span>
+              <span class="tag">SVG</span>
+              <span class="tag">Vite</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+              <a href="https://github.com/rijutak200/perplexityExplorerLab" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.58rem 1.05rem; font-size: 0.85rem;">
+                <span>GitHub Repo &amp; Docs</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a href="https://perplexity-explorer-lab.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn-sonar" style="padding: 0.58rem 1.05rem; font-size: 0.85rem;">
+                <span>Live App</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <div class="sonar-telemetry">
+              <div class="telemetry-line">
+                <span class="telemetry-label">REPOSITORY</span>
+                <span>rijutak200/perplexityExplorerLab</span>
+              </div>
+              <div class="telemetry-line">
+                <span class="telemetry-label">LIVE ENDPOINT</span>
+                <span>perplexity-explorer-lab.vercel.app</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ZONE 3B: MIDNIGHT ZONE (2,000m - 3,000m) — S&AI OPEN-SOURCE
+         ==================================================================== -->
+    <section id="opensource" class="zone-section" data-zone="Midnight Zone">
+      <div class="container">
+        <header class="zone-header">
+          <div class="zone-badge">
+            <span>2,000m – 3,000m</span>
+            <span>•</span>
+            <span>S-AI-Projects // Open Source</span>
+          </div>
+          <h2 class="zone-title">S&amp;AI <span class="accent">Open-Source Contributions</span></h2>
+          <p class="zone-subtitle" style="margin-bottom: 1rem;">
+            Contributing to the <strong>S-AI-Projects</strong> GitHub organisation via my fork <a href="https://github.com/rijutak200/30-Days-Of-Python" target="_blank" rel="noopener noreferrer" style="color: var(--seafoam); text-decoration: underline;">rijutak200/30-Days-Of-Python ↗</a> through issue-based development, test-driven Python labs, and 10 structured pull requests.
+          </p>
+        </header>
+
+        <!-- 3 Metric Highlights -->
+        <div class="stats-grid">
+          <div class="glass-card stat-card buoyant buoyant-delay-1 tilt-card">
+            <div class="stat-number">10</div>
+            <div class="stat-label">Pull requests raised</div>
+          </div>
+          <div class="glass-card stat-card buoyant buoyant-delay-2 tilt-card">
+            <div class="stat-number">10</div>
+            <div class="stat-label">Assigned tasks</div>
+          </div>
+          <div class="glass-card stat-card buoyant buoyant-delay-3 tilt-card">
+            <div class="stat-number">10</div>
+            <div class="stat-label">Python applied labs, each with its own branch, tests and evidence</div>
+          </div>
+        </div>
+
+        <!-- All 10 Pull Requests with Task ID, Changes, Rationale & Direct Hyperlink -->
+        <div class="card-grid" style="margin-top: 1.5rem;">
+          <article class="glass-card tilt-card">
+            <div class="card-kicker">R27-T041 • DAY 12 MODULES</div>
+            <h3 class="card-title">Temperature Module &amp; CLI</h3>
+            <p class="card-text" style="margin-bottom: 0.65rem;">
+              <strong>Changes:</strong> Added <code class="inline-code">celsius_to_fahrenheit()</code> and <code class="inline-code">main()</code> behind an <code class="inline-code">if __name__ == "__main__"</code> guard, plus 6 <code class="inline-code">unittest</code> tests, a README, and a lesson link.
+            </p>
+            <p class="card-text" style="margin-bottom: 1rem;">
+              <strong>Rationale:</strong> Separating importable logic from I/O keeps the module reusable; a fresh-process test with <code class="inline-code">stdin</code> closed proves importing prints nothing and never reads input.
+            </p>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/83" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.82rem;">PR #83 ↗</a>
+          </article>
+
+          <article class="glass-card tilt-card">
+            <div class="card-kicker">R27-T042 • DAY 6 TUPLES</div>
+            <h3 class="card-title">Translate 2D Points</h3>
+            <p class="card-text" style="margin-bottom: 0.65rem;">
+              <strong>Changes:</strong> Added <code class="inline-code">translate(points, dx, dy)</code> returning new tuples, plus 9 tests covering boundary and invalid inputs.
+            </p>
+            <p class="card-text" style="margin-bottom: 1rem;">
+              <strong>Rationale:</strong> Tuple immutability prevents input mutation; validation enforces exactly 2 coordinates with tests 1 below/above that boundary, empty-tuple passthrough, and <code class="inline-code">TypeError</code> on non-tuples.
+            </p>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/79" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.82rem;">PR #79 ↗</a>
+          </article>
+
+          <article class="glass-card tilt-card">
+            <div class="card-kicker">R27-T043 • DAY 20 PACKAGE MANAGER</div>
+            <h3 class="card-title">Text Statistics (Reference Comparison)</h3>
+            <p class="card-text" style="margin-bottom: 0.65rem;">
+              <strong>Changes:</strong> Added <code class="inline-code">text_stats()</code>, an independent <code class="inline-code">reference_text_stats()</code>, an empty <code class="inline-code">requirements.txt</code>, 9 tests, and a clean-venv run.
+            </p>
+            <p class="card-text" style="margin-bottom: 1rem;">
+              <strong>Rationale:</strong> The character-by-character reference avoids <code class="inline-code">split</code>/<code class="inline-code">set</code> so it cannot share bugs; both are exhaustively verified against a hand-made table and all 5,461 short strings.
+            </p>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/86" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.82rem;">PR #86 ↗</a>
+          </article>
+
+          <article class="glass-card tilt-card">
+            <div class="card-kicker">R27-T044 • DAY 5 LISTS</div>
+            <h3 class="card-title">Remove Duplicates</h3>
+            <p class="card-text" style="margin-bottom: 0.65rem;">
+              <strong>Changes:</strong> Added <code class="inline-code">dedupe()</code> preserving first occurrences without mutating the input list, plus 4 tests with an invariant checker.
+            </p>
+            <p class="card-text" style="margin-bottom: 1rem;">
+              <strong>Rationale:</strong> Enforces a 3-part invariant (no repeats, same distinct items, first-occurrence order) across a sequence of operations: dedupe, idempotent re-dedupe, input edit, and re-dedupe.
+            </p>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/78" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.82rem;">PR #78 ↗</a>
+          </article>
+
+          <article class="glass-card tilt-card">
+            <div class="card-kicker">R27-T045 • DAY 25 PANDAS / CSV</div>
+            <h3 class="card-title">Group CSV by Category</h3>
+            <p class="card-text" style="margin-bottom: 0.65rem;">
+              <strong>Changes:</strong> Added <code class="inline-code">group_csv(lines)</code> and <code class="inline-code">report()</code> using the stdlib <code class="inline-code">csv</code> module, plus 11 tests.
+            </p>
+            <p class="card-text" style="margin-bottom: 1rem;">
+              <strong>Rationale:</strong> Injecting lines keeps the code free of files, clock, and network; malformed rows are reported with line numbers rather than dropped, and two isolated runs produce identical output.
+            </p>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/84" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.82rem;">PR #84 ↗</a>
+          </article>
+
+          <article class="glass-card tilt-card">
+            <div class="card-kicker">R27-T046 • DAY 17 EXCEPTION HANDLING</div>
+            <h3 class="card-title">Merge Defaults &amp; Allowed Overrides</h3>
+            <p class="card-text" style="margin-bottom: 0.65rem;">
+              <strong>Changes:</strong> Added <code class="inline-code">merge_options_original()</code>, extracted <code class="inline-code">reject_unknown_keys()</code>, refactored <code class="inline-code">merge_options()</code>, plus 8 tests.
+            </p>
+            <p class="card-text" style="margin-bottom: 1rem;">
+              <strong>Rationale:</strong> Behavior-preserving refactor verified against a captured behavior table before and after extraction; positional-only <code class="inline-code">defaults</code>/<code class="inline-code">allowed</code> prevent key-name clashes.
+            </p>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/85" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.82rem;">PR #85 ↗</a>
+          </article>
+
+          <article class="glass-card tilt-card">
+            <div class="card-kicker">R27-T047 • DAY 20 PACKAGE MANAGER</div>
+            <h3 class="card-title">Text Statistics Package</h3>
+            <p class="card-text" style="margin-bottom: 0.65rem;">
+              <strong>Changes:</strong> Added <code class="inline-code">text_stats()</code> with an <code class="inline-code">explain()</code> walkthrough, empty <code class="inline-code">requirements.txt</code>, and 9 tests.
+            </p>
+            <p class="card-text" style="margin-bottom: 1rem;">
+              <strong>Rationale:</strong> A test runs the README's worked example and compares output line-by-line so docs cannot drift from code; verified with <code class="inline-code">python -s</code> and in a clean venv.
+            </p>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/82" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.82rem;">PR #82 ↗</a>
+          </article>
+
+          <article class="glass-card tilt-card">
+            <div class="card-kicker">R27-T048 • DAY 15 TYPE ERRORS</div>
+            <h3 class="card-title">Parse Integers with Indexed Errors</h3>
+            <p class="card-text" style="margin-bottom: 0.65rem;">
+              <strong>Changes:</strong> Added <code class="inline-code">parse_integers()</code> returning <code class="inline-code">(values, errors)</code>, plus 6 tests.
+            </p>
+            <p class="card-text" style="margin-bottom: 1rem;">
+              <strong>Rationale:</strong> Catches only <code class="inline-code">ValueError</code> so <code class="inline-code">TypeError</code> bugs (like <code class="inline-code">None</code>) surface; an AST test forbids bare <code class="inline-code">except</code> and a recovery test proves session continuity.
+            </p>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/81" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.82rem;">PR #81 ↗</a>
+          </article>
+
+          <article class="glass-card tilt-card">
+            <div class="card-kicker">R27-T049 • DAY 16 DATE AND TIME</div>
+            <h3 class="card-title">Elapsed Seconds Between Timestamps</h3>
+            <p class="card-text" style="margin-bottom: 0.65rem;">
+              <strong>Changes:</strong> Added <code class="inline-code">parse_timestamp()</code>, <code class="inline-code">elapsed_seconds()</code>, and <code class="inline-code">elapsed_many()</code>, plus 9 tests.
+            </p>
+            <p class="card-text" style="margin-bottom: 1rem;">
+              <strong>Rationale:</strong> Normalizes timestamps to UTC and rejects naive/offsetless inputs as ambiguous; reports deterministic parse-call counts across 1, 10, and 100 pairs instead of flaky wall-clock timings.
+            </p>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/80" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.82rem;">PR #80 ↗</a>
+          </article>
+
+          <article class="glass-card tilt-card">
+            <div class="card-kicker">R27-T050 • DAY 8 DICTIONARIES</div>
+            <h3 class="card-title">Signed Stock Changes</h3>
+            <p class="card-text" style="margin-bottom: 0.65rem;">
+              <strong>Changes:</strong> Added <code class="inline-code">apply_changes()</code>, 4 tests, a README, and a lesson link.
+            </p>
+            <p class="card-text" style="margin-bottom: 1rem;">
+              <strong>Rationale:</strong> Operates on <code class="inline-code">dict(stock)</code> so the original is never mutated even on error; verified with mutation testing (<code class="inline-code">&lt; 0</code> mutated to <code class="inline-code">&lt;= 0</code>) with saved failing output.
+            </p>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/77" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.82rem;">PR #77 ↗</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ZONE 4: ABYSSAL ZONE (3,000m - 4,000m) — CONNECT WITH ME
+         ==================================================================== -->
+    <section id="abyssal" class="zone-section" data-zone="Abyssal Zone">
+      <div class="container">
+        <div class="glass-card abyss-card buoyant tilt-card">
+          <div class="zone-badge">
+            <span>3,000m – 4,000m</span>
+            <span>•</span>
+            <span>Abyssopelagic / Abyssal Zone</span>
+          </div>
+
+          <h2 class="zone-title">Connect <span class="accent">With Me</span></h2>
+          <p class="hero-bio" style="margin-bottom: 0.65rem;">
+            I'm always excited to collaborate on projects, learn from others, and explore internship opportunities — feel free to reach out!
+          </p>
+
+          <!-- Always-visible contact links (Email, GitHub, LinkedIn) -->
+          <div class="hero-actions" style="justify-content: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; margin-bottom: 0.75rem;">
+            <a href="mailto:rijutakundu2000@gmail.com" class="btn-primary" style="font-size: 0.88rem;">
+              <span>✉ Email Me</span>
+            </a>
+            <a href="https://github.com/rijutak200" target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size: 0.88rem;">
+              <span>GitHub (@rijutak200)</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://www.linkedin.com/in/rijuta-kundu-478848452/" target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size: 0.88rem;">
+              <span>LinkedIn</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <!-- Ascend + Sonar Ping buttons -->
+          <div class="hero-actions" style="justify-content: center; gap: 0.75rem;">
+            <a href="#sunlight" class="btn-sonar" style="text-decoration: none;">
+              <span>↑</span>
+              <span>Ascend to Surface</span>
+            </a>
+            <button type="button" id="pingSurfaceBtn" class="btn-sonar sonar-trigger">
+              <span>◎</span>
+              <span>Ping Surface</span>
+            </button>
+          </div>
+
+          <div class="sonar-telemetry" style="text-align: left;">
+            <div class="telemetry-line">
+              <span class="telemetry-label">EMAIL</span>
+              <span>rijutakundu2000@gmail.com</span>
+            </div>
+            <div class="telemetry-line">
+              <span class="telemetry-label">GITHUB HANDLE</span>
+              <span>@rijutak200 (PR SUBMISSIONS)</span>
+            </div>
+            <div class="telemetry-line">
+              <span class="telemetry-label">LINKEDIN</span>
+              <span>linkedin.com/in/rijuta-kundu-478848452</span>
+            </div>
+          </div>
+
+          <p class="abyss-hint">
+            Tip: Click anywhere in open water to emit a local sonar ripple.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add Concept Modal for Skills & Learning Tracker -->
+  <div class="modal-backdrop" id="addConceptModal" role="dialog" aria-modal="true" aria-labelledby="addConceptTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="addConceptTitle">Add Skill or Concept</h3>
+        <button type="button" class="modal-close" id="closeAddConceptBtn" aria-label="Close modal">✕</button>
+      </div>
+      <form class="modal-form" id="addConceptForm">
+        <div class="form-field">
+          <label for="conceptTitle">Title</label>
+          <input type="text" id="conceptTitle" placeholder="e.g., Linear Algebra, Docker, REST APIs" required />
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="conceptCategory">Category</label>
+            <select id="conceptCategory">
+              <option value="Programming">Programming</option>
+              <option value="Web Development">Web Development</option>
+              <option value="AI/ML">AI / ML</option>
+              <option value="Tools">Tools</option>
+              <option value="Concepts">Concepts</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="conceptStatus">Status</label>
+            <select id="conceptStatus">
+              <option value="to_learn">To Learn</option>
+              <option value="learning" selected>Learning</option>
+              <option value="learned">Learned</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="conceptPriority">Priority</label>
+            <select id="conceptPriority">
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="conceptProgress">Progress (%)</label>
+            <input type="number" id="conceptProgress" min="0" max="100" value="25" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="conceptTags">Tags (comma-separated)</label>
+          <input type="text" id="conceptTags" placeholder="e.g., python, math, ml" />
+        </div>
+        <div class="form-field">
+          <label for="conceptDesc">Short Note (optional)</label>
+          <textarea id="conceptDesc" rows="2" placeholder="What are you focusing on?"></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.65rem; margin-top: 0.35rem;">
+          <button type="button" class="btn-sonar" id="cancelAddConceptBtn" style="padding: 0.55rem 1rem;">Cancel</button>
+          <button type="submit" class="btn-add-topic" style="padding: 0.55rem 1.15rem;">Save Concept</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ======================================================================
+         1. SCROLL-DRIVEN DEPTH DESCENT & DEPTH METER HUD
+         ====================================================================== */
+      const oceanBackdrop = document.getElementById('oceanBackdrop');
+      const depthValueEl = document.getElementById('depthValue');
+      const depthZoneEl = document.getElementById('depthZone');
+      const depthFillEl = document.getElementById('depthFill');
+      const depthThumbEl = document.getElementById('depthThumb');
+      const navLinks = document.querySelectorAll('[data-zone-link]');
+      const sections = document.querySelectorAll('.zone-section');
+
+      const MAX_DEPTH_METERS = 4000;
+      let currentDepthRatio = 0;
+
+      // RGB stops for smooth ocean descent interpolation
+      const COLOR_TOP_START = [10, 36, 99];    // #0A2463
+      const COLOR_TOP_MID   = [5, 17, 41];     // #051129
+      const COLOR_TOP_END   = [2, 6, 23];      // #020617
+
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+
+      function lerpRGB(c1, c2, t) {
+        const r = Math.round(lerp(c1[0], c2[0], t));
+        const g = Math.round(lerp(c1[1], c2[1], t));
+        const b = Math.round(lerp(c1[2], c2[2], t));
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      function getZoneName(meters) {
+        if (meters < 200) return 'Sunlight Zone';
+        if (meters < 1000) return 'Twilight Zone';
+        if (meters < 3000) return 'Midnight Zone';
+        return 'Abyssal Zone';
+      }
+
+      function updateDepthOnScroll() {
+        const scrollTop = window.scrollY || window.pageYOffset;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const ratio = clamp(scrollTop / maxScroll, 0, 1);
+        currentDepthRatio = ratio;
+
+        document.documentElement.style.setProperty('--depth-ratio', ratio.toFixed(4));
+
+        // Interpolate top & bottom gradient colors smoothly
+        let topColor, bottomColor;
+        if (ratio < 0.5) {
+          const t = ratio * 2;
+          topColor = lerpRGB(COLOR_TOP_START, COLOR_TOP_MID, t);
+          bottomColor = lerpRGB([7, 25, 71], COLOR_TOP_END, t);
+        } else {
+          const t = (ratio - 0.5) * 2;
+          topColor = lerpRGB(COLOR_TOP_MID, COLOR_TOP_END, t);
+          bottomColor = 'rgb(2, 6, 23)';
+        }
+        oceanBackdrop.style.background = `linear-gradient(180deg, ${topColor} 0%, ${bottomColor} 100%)`;
+
+        // Update Depth Meter HUD
+        const meters = Math.round(ratio * MAX_DEPTH_METERS);
+        depthValueEl.textContent = `${meters.toLocaleString()} m`;
+        depthZoneEl.textContent = getZoneName(meters);
+
+        const pct = `${(ratio * 100).toFixed(2)}%`;
+        depthFillEl.style.height = pct;
+        depthThumbEl.style.top = pct;
+      }
+
+      window.addEventListener('scroll', updateDepthOnScroll, { passive: true });
+      window.addEventListener('resize', updateDepthOnScroll, { passive: true });
+      updateDepthOnScroll();
+
+      // Highlight active nav pill using IntersectionObserver
+      const sectionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              navLinks.forEach((link) => {
+                link.classList.toggle('active', link.getAttribute('data-zone-link') === id);
+              });
+            }
+          });
+        },
+        { threshold: 0.45 }
+      );
+      sections.forEach((sec) => sectionObserver.observe(sec));
+
+      /* ======================================================================
+         2. BIOLUMINESCENT CURSOR & MARINE SNOW (<canvas> @ 60fps)
+         ====================================================================== */
+      const canvas = document.getElementById('ocean-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+
+      const mouse = { x: -9999, y: -9999, active: false };
+      const particles = [];
+      const bubbles = [];
+
+      // Depth-appropriate flora & fauna entities
+      const sunFish = [];
+      const moonJellies = [];
+      const lanternFish = [];
+      const kelpBlades = [];
+      const tubeWorms = [];
+
+      let seaTurtle = null;
+      let twilightSquid = null;
+      let siphonophore = null;
+      let anglerFish = null;
+      let dumboOctopus = null;
+
+      const PARTICLE_COUNT = window.innerWidth < 768 ? 55 : 105;
+      const BUBBLE_COUNT = window.innerWidth < 768 ? 10 : 18;
+
+      function zonePresence(depth, start, peakStart, peakEnd, end) {
+        if (depth <= start || depth >= end) return 0;
+        if (depth < peakStart) return (depth - start) / (peakStart - start);
+        if (depth > peakEnd) return (end - depth) / (end - peakEnd);
+        return 1;
+      }
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initParticles() {
+        particles.length = 0;
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.22,
+            vy: 0.12 + Math.random() * 0.35, // Slow downward marine snow drift
+            radius: 0.8 + Math.random() * 2.1,
+            alpha: 0.18 + Math.random() * 0.48,
+            isBio: Math.random() < 0.22, // Some particles carry bioluminescent cyan tint
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        bubbles.length = 0;
+        for (let i = 0; i < BUBBLE_COUNT; i++) {
+          bubbles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vy: -(0.35 + Math.random() * 0.65), // Rising micro-bubbles
+            radius: 1.2 + Math.random() * 2.6,
+            alpha: 0.12 + Math.random() * 0.25,
+            wobblePhase: Math.random() * Math.PI * 2
+          });
+        }
+
+        initFloraAndFauna();
+      }
+
+      function initFloraAndFauna() {
+        // 1. Sunlight Zone: Kelp blades along bottom edges
+        kelpBlades.length = 0;
+        const kelpClusters = [0.06, 0.1, 0.14, 0.86, 0.9, 0.94];
+        kelpClusters.forEach((xFrac, idx) => {
+          kelpBlades.push({
+            x: width * xFrac,
+            height: height * (0.18 + (idx % 3) * 0.07),
+            width: 10 + (idx % 2) * 6,
+            phase: idx * 1.1
+          });
+        });
+
+        // 1b. Sunlight Zone: School of surface fish
+        sunFish.length = 0;
+        for (let i = 0; i < 7; i++) {
+          sunFish.push({
+            x: width * 0.15 + (i % 4) * 36 + Math.random() * 18,
+            y: height * 0.24 + (i % 3) * 28 + Math.random() * 15,
+            speed: 0.55 + Math.random() * 0.22,
+            size: 11 + Math.random() * 5,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // 1c. Sunlight Zone: Sea turtle silhouette
+        seaTurtle = {
+          x: width * 0.82,
+          y: height * 0.28,
+          vx: -0.32,
+          vy: -0.05,
+          size: 32,
+          phase: 0
+        };
+
+        // 2. Twilight Zone: Moon Jellyfish
+        moonJellies.length = 0;
+        for (let i = 0; i < 4; i++) {
+          moonJellies.push({
+            x: width * (0.14 + i * 0.24),
+            y: height * (0.25 + (i % 2) * 0.38),
+            vy: -(0.18 + Math.random() * 0.14),
+            vx: (Math.random() - 0.5) * 0.14,
+            size: 20 + Math.random() * 14,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // 2b. Twilight Zone: Mesopelagic Squid
+        twilightSquid = {
+          x: width * 0.2,
+          y: height * 0.62,
+          vx: 0.42,
+          size: 26,
+          phase: 0
+        };
+
+        // 3. Midnight Zone: Bioluminescent Lanternfish
+        lanternFish.length = 0;
+        for (let i = 0; i < 5; i++) {
+          lanternFish.push({
+            x: Math.random() * width,
+            y: height * (0.2 + Math.random() * 0.6),
+            vx: (i % 2 === 0 ? 1 : -1) * (0.35 + Math.random() * 0.25),
+            size: 14 + Math.random() * 5,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // 3b. Midnight Zone: Bioluminescent Siphonophore
+        siphonophore = {
+          x: width * 0.72,
+          y: height * 0.4,
+          vy: -0.12,
+          phase: 0
+        };
+
+        // 4. Abyssal Zone: Anglerfish with glowing lure
+        anglerFish = {
+          x: width * 0.78,
+          y: height * 0.54,
+          vx: -0.24,
+          size: 38,
+          phase: 0
+        };
+
+        // 4b. Abyssal Zone: Dumbo Octopus
+        dumboOctopus = {
+          x: width * 0.18,
+          y: height * 0.38,
+          vx: 0.22,
+          vy: 0.06,
+          size: 24,
+          phase: 0
+        };
+
+        // 4c. Abyssal Zone: Hydrothermal vent tube worms
+        tubeWorms.length = 0;
+        [0.08, 0.105, 0.13, 0.87, 0.895, 0.92].forEach((xFrac, idx) => {
+          tubeWorms.push({
+            x: width * xFrac,
+            height: 55 + (idx % 3) * 24,
+            phase: idx * 0.9
+          });
+        });
+      }
+
+      /* --- Drawing Helpers for Depth-Specific Flora & Fauna --- */
+      function drawFishSilhouette(x, y, size, dir, tailWag, fill, glowColor) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(dir, 1);
+
+        // Streamlined body
+        ctx.beginPath();
+        ctx.moveTo(size, 0);
+        ctx.quadraticCurveTo(size * 0.2, -size * 0.42, -size * 0.7, -size * 0.12);
+        ctx.lineTo(-size * 1.15, -size * 0.36 + tailWag);
+        ctx.lineTo(-size * 0.95, tailWag * 0.5);
+        ctx.lineTo(-size * 1.15, size * 0.36 + tailWag);
+        ctx.lineTo(-size * 0.7, size * 0.12);
+        ctx.quadraticCurveTo(size * 0.2, size * 0.42, size, 0);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+
+        // Optional bioluminescent photophore dots (Midnight lanternfish)
+        if (glowColor) {
+          ctx.fillStyle = glowColor;
+          for (let d = -2; d <= 2; d++) {
+            ctx.beginPath();
+            ctx.arc(d * size * 0.22, size * 0.12, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawSeaTurtle(turtle, alpha, t) {
+        turtle.phase += 0.035;
+        turtle.x += turtle.vx;
+        turtle.y += Math.sin(t * 0.001) * 0.15 + turtle.vy;
+        if (turtle.x < -90) {
+          turtle.x = width + 90;
+          turtle.y = height * (0.2 + Math.random() * 0.45);
+        }
+
+        const flap = Math.sin(turtle.phase) * 0.35;
+        ctx.save();
+        ctx.translate(turtle.x, turtle.y);
+        ctx.rotate(-0.15);
+        ctx.fillStyle = `rgba(153, 246, 228, ${(alpha * 0.16).toFixed(3)})`;
+
+        // Shell
+        ctx.beginPath();
+        ctx.ellipse(0, 0, turtle.size * 0.65, turtle.size * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head
+        ctx.beginPath();
+        ctx.ellipse(-turtle.size * 0.78, -2, turtle.size * 0.22, turtle.size * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Front flippers
+        ctx.beginPath();
+        ctx.ellipse(-turtle.size * 0.2, -turtle.size * 0.68, turtle.size * 0.18, turtle.size * 0.42, -0.4 + flap, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(-turtle.size * 0.2, turtle.size * 0.68, turtle.size * 0.18, turtle.size * 0.42, 0.4 - flap, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawMoonJelly(jelly, alpha) {
+        jelly.phase += 0.04;
+        const pulse = Math.sin(jelly.phase);
+        jelly.y += jelly.vy - pulse * 0.08;
+        jelly.x += jelly.vx + Math.sin(jelly.phase * 0.5) * 0.12;
+        if (jelly.y < -80) {
+          jelly.y = height + 80;
+          jelly.x = Math.random() * width;
+        }
+
+        const bellW = jelly.size * (1 - pulse * 0.12);
+        const bellH = jelly.size * (0.62 + pulse * 0.08);
+
+        ctx.save();
+        ctx.translate(jelly.x, jelly.y);
+
+        // Translucent bell
+        ctx.beginPath();
+        ctx.arc(0, 0, bellW, Math.PI, 0);
+        ctx.quadraticCurveTo(bellW, bellH * 0.35, 0, bellH * 0.22);
+        ctx.quadraticCurveTo(-bellW, bellH * 0.35, -bellW, 0);
+        ctx.fillStyle = `rgba(56, 189, 248, ${(alpha * 0.16).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(153, 246, 228, ${(alpha * 0.32).toFixed(3)})`;
+        ctx.lineWidth = 1.1;
+        ctx.fill();
+        ctx.stroke();
+
+        // Trailing tentacles
+        ctx.strokeStyle = `rgba(186, 230, 253, ${(alpha * 0.2).toFixed(3)})`;
+        ctx.lineWidth = 0.9;
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          const tx = i * (bellW * 0.28);
+          ctx.moveTo(tx, bellH * 0.2);
+          ctx.bezierCurveTo(
+            tx + Math.sin(jelly.phase + i) * 7, bellH * 0.9,
+            tx - Math.cos(jelly.phase + i) * 7, bellH * 1.6,
+            tx + Math.sin(jelly.phase * 0.7 + i) * 5, bellH * 2.3
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawAnglerFish(angler, alpha) {
+        angler.phase += 0.03;
+        angler.x += angler.vx;
+        angler.y += Math.sin(angler.phase * 0.6) * 0.18;
+        if (angler.x < -120) {
+          angler.x = width + 120;
+          angler.y = height * (0.3 + Math.random() * 0.45);
+        }
+
+        const s = angler.size;
+        ctx.save();
+        ctx.translate(angler.x, angler.y);
+
+        // Dark abyssal body silhouette
+        ctx.fillStyle = `rgba(15, 23, 42, ${(alpha * 0.75).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${(alpha * 0.22).toFixed(3)})`;
+        ctx.lineWidth = 1;
+
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s * 0.85, s * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tail fin
+        ctx.beginPath();
+        ctx.moveTo(s * 0.75, 0);
+        ctx.lineTo(s * 1.25, -s * 0.38);
+        ctx.lineTo(s * 1.25, s * 0.38);
+        ctx.closePath();
+        ctx.fill();
+
+        // Illicium (lure stalk) + bioluminescent esca
+        const lureX = -s * 1.15;
+        const lureY = -s * 0.35 + Math.sin(angler.phase) * 5;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.45, -s * 0.5);
+        ctx.quadraticCurveTo(-s * 0.95, -s * 0.95, lureX, lureY);
+        ctx.strokeStyle = `rgba(153, 246, 228, ${(alpha * 0.35).toFixed(3)})`;
+        ctx.stroke();
+
+        // Glowing esca bulb
+        const escaGlow = ctx.createRadialGradient(lureX, lureY, 0, lureX, lureY, 26);
+        escaGlow.addColorStop(0, `rgba(153, 246, 228, ${(alpha * 0.9).toFixed(3)})`);
+        escaGlow.addColorStop(0.35, `rgba(34, 211, 238, ${(alpha * 0.4).toFixed(3)})`);
+        escaGlow.addColorStop(1, 'rgba(2, 6, 23, 0)');
+        ctx.fillStyle = escaGlow;
+        ctx.beginPath();
+        ctx.arc(lureX, lureY, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(lureX, lureY, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(240, 253, 250, ${(alpha * 0.95).toFixed(3)})`;
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function renderFloraAndFauna(time) {
+        const d = currentDepthRatio;
+
+        // --- ZONE 1: SUNLIGHT (0 - 200m) ---
+        const sunAlpha = zonePresence(d, -0.05, 0.0, 0.14, 0.32);
+        if (sunAlpha > 0.01) {
+          // Swaying kelp fronds at bottom
+          kelpBlades.forEach((k) => {
+            k.phase += 0.018;
+            const sway = Math.sin(k.phase) * 18;
+            ctx.beginPath();
+            ctx.moveTo(k.x - k.width * 0.5, height);
+            ctx.quadraticCurveTo(k.x + sway * 0.5, height - k.height * 0.55, k.x + sway, height - k.height);
+            ctx.quadraticCurveTo(k.x + k.width * 0.5 + sway * 0.5, height - k.height * 0.5, k.x + k.width * 0.5, height);
+            ctx.closePath();
+            ctx.fillStyle = `rgba(34, 211, 238, ${(sunAlpha * 0.08).toFixed(3)})`;
+            ctx.fill();
+          });
+
+          // School of surface fish
+          sunFish.forEach((f) => {
+            f.phase += 0.08;
+            f.x += f.speed;
+            f.y += Math.sin(f.phase * 0.35) * 0.18;
+            if (f.x > width + 40) f.x = -40;
+            drawFishSilhouette(
+              f.x, f.y, f.size, 1, Math.sin(f.phase) * 2.5,
+              `rgba(186, 230, 253, ${(sunAlpha * 0.17).toFixed(3)})`, null
+            );
+          });
+
+          // Sea turtle
+          if (seaTurtle) drawSeaTurtle(seaTurtle, sunAlpha, time);
+        }
+
+        // --- ZONE 2: TWILIGHT (200 - 1,000m) ---
+        const twilightAlpha = zonePresence(d, 0.12, 0.24, 0.42, 0.58);
+        if (twilightAlpha > 0.01) {
+          moonJellies.forEach((j) => drawMoonJelly(j, twilightAlpha));
+
+          if (twilightSquid) {
+            twilightSquid.phase += 0.04;
+            twilightSquid.x += twilightSquid.vx;
+            if (twilightSquid.x > width + 80) twilightSquid.x = -80;
+            const sx = twilightSquid.x;
+            const sy = twilightSquid.y + Math.sin(twilightSquid.phase * 0.5) * 8;
+            const sz = twilightSquid.size;
+
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.fillStyle = `rgba(56, 189, 248, ${(twilightAlpha * 0.14).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(sz, 0);
+            ctx.quadraticCurveTo(0, -sz * 0.38, -sz * 0.7, -sz * 0.18);
+            ctx.lineTo(-sz * 0.7, sz * 0.18);
+            ctx.quadraticCurveTo(0, sz * 0.38, sz, 0);
+            ctx.fill();
+            // Trailing arms
+            ctx.strokeStyle = `rgba(153, 246, 228, ${(twilightAlpha * 0.16).toFixed(3)})`;
+            for (let a = -1; a <= 1; a++) {
+              ctx.beginPath();
+              ctx.moveTo(-sz * 0.65, a * 3);
+              ctx.lineTo(-sz * 1.4, a * 5 + Math.sin(twilightSquid.phase + a) * 4);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+
+        // --- ZONE 3: MIDNIGHT (1,000 - 3,000m) ---
+        const midnightAlpha = zonePresence(d, 0.4, 0.54, 0.72, 0.88);
+        if (midnightAlpha > 0.01) {
+          lanternFish.forEach((lf) => {
+            lf.phase += 0.07;
+            lf.x += lf.vx;
+            if (lf.x > width + 50) lf.x = -50;
+            if (lf.x < -50) lf.x = width + 50;
+            const dir = lf.vx >= 0 ? 1 : -1;
+            drawFishSilhouette(
+              lf.x, lf.y, lf.size, dir, Math.sin(lf.phase) * 2.2,
+              `rgba(15, 30, 65, ${(midnightAlpha * 0.55).toFixed(3)})`,
+              `rgba(153, 246, 228, ${(midnightAlpha * 0.75).toFixed(3)})`
+            );
+          });
+
+          // Bioluminescent siphonophore chain
+          if (siphonophore) {
+            siphonophore.phase += 0.025;
+            siphonophore.y += siphonophore.vy;
+            if (siphonophore.y < -120) siphonophore.y = height + 120;
+            ctx.save();
+            for (let n = 0; n < 8; n++) {
+              const nx = siphonophore.x + Math.sin(siphonophore.phase + n * 0.55) * 14;
+              const ny = siphonophore.y + n * 12;
+              ctx.beginPath();
+              ctx.arc(nx, ny, n === 0 ? 5 : 2.5, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(34, 211, 238, ${(midnightAlpha * (0.45 - n * 0.04)).toFixed(3)})`;
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        // --- ZONE 4: ABYSSAL (3,000 - 4,000m) ---
+        const abyssAlpha = zonePresence(d, 0.72, 0.86, 1.0, 1.2);
+        if (abyssAlpha > 0.01) {
+          if (anglerFish) drawAnglerFish(anglerFish, abyssAlpha);
+
+          // Dumbo octopus
+          if (dumboOctopus) {
+            dumboOctopus.phase += 0.045;
+            dumboOctopus.x += dumboOctopus.vx;
+            dumboOctopus.y += Math.sin(dumboOctopus.phase * 0.6) * 0.25;
+            if (dumboOctopus.x > width + 60) dumboOctopus.x = -60;
+            const flap = Math.sin(dumboOctopus.phase) * 6;
+
+            ctx.save();
+            ctx.translate(dumboOctopus.x, dumboOctopus.y);
+            ctx.fillStyle = `rgba(56, 189, 248, ${(abyssAlpha * 0.16).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(153, 246, 228, ${(abyssAlpha * 0.28).toFixed(3)})`;
+            // Mantle
+            ctx.beginPath();
+            ctx.arc(0, 0, dumboOctopus.size * 0.55, Math.PI, 0);
+            ctx.lineTo(dumboOctopus.size * 0.65, dumboOctopus.size * 0.35);
+            ctx.lineTo(-dumboOctopus.size * 0.65, dumboOctopus.size * 0.35);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            // Ear fins
+            ctx.beginPath();
+            ctx.ellipse(-dumboOctopus.size * 0.52, -4 + flap * 0.4, 8, 4, -0.3, 0, Math.PI * 2);
+            ctx.ellipse(dumboOctopus.size * 0.52, -4 + flap * 0.4, 8, 4, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Hydrothermal vent tube worms
+          tubeWorms.forEach((tw) => {
+            tw.phase += 0.02;
+            const tipX = tw.x + Math.sin(tw.phase) * 7;
+            const tipY = height - tw.height;
+            ctx.beginPath();
+            ctx.moveTo(tw.x, height);
+            ctx.quadraticCurveTo(tw.x + Math.sin(tw.phase) * 3, height - tw.height * 0.5, tipX, tipY);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(abyssAlpha * 0.22).toFixed(3)})`;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // Subtle plume at tip
+            ctx.beginPath();
+            ctx.arc(tipX, tipY, 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(153, 246, 228, ${(abyssAlpha * 0.45).toFixed(3)})`;
+            ctx.fill();
+          });
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        initParticles();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      }, { passive: true });
+
+      window.addEventListener('mouseleave', () => {
+        mouse.active = false;
+      });
+
+      let animationId = null;
+
+      function renderOceanCanvas(time) {
+        ctx.clearRect(0, 0, width, height);
+
+        // Bioluminescent radial cursor flashlight (stronger in deeper, darker zones)
+        if (mouse.active) {
+          const glowStrength = 0.08 + currentDepthRatio * 0.22;
+          const glowRadius = 220 + currentDepthRatio * 90;
+          const grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, glowRadius);
+          grad.addColorStop(0, `rgba(34, 211, 238, ${glowStrength.toFixed(3)})`);
+          grad.addColorStop(0.45, `rgba(56, 189, 248, ${(glowStrength * 0.38).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(mouse.x, mouse.y, glowRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Render & update Depth-Appropriate Flora & Fauna
+        renderFloraAndFauna(time);
+
+        // Render & update Marine Snow
+        const repelRadius = 115;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.phase += 0.015;
+          p.x += p.vx + Math.sin(p.phase) * 0.12;
+          p.y += p.vy;
+
+          // Gentle cursor swirl/repel physics
+          if (mouse.active) {
+            const dx = p.x - mouse.x;
+            const dy = p.y - mouse.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < repelRadius * repelRadius && distSq > 1) {
+              const dist = Math.sqrt(distSq);
+              const force = (1 - dist / repelRadius) * 1.45;
+              // Radial push + slight tangential swirl
+              p.x += (dx / dist) * force - (dy / dist) * force * 0.35;
+              p.y += (dy / dist) * force + (dx / dist) * force * 0.35;
+            }
+          }
+
+          // Wrap around viewport
+          if (p.y > height + 10) { p.y = -10; p.x = Math.random() * width; }
+          if (p.x > width + 10) p.x = -10;
+          if (p.x < -10) p.x = width + 10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.isBio
+            ? `rgba(153, 246, 228, ${p.alpha})`
+            : `rgba(186, 230, 253, ${p.alpha * 0.75})`;
+          ctx.fill();
+        }
+
+        // Render & update Rising Micro-Bubbles
+        for (let i = 0; i < bubbles.length; i++) {
+          const b = bubbles[i];
+          b.wobblePhase += 0.03;
+          b.y += b.vy;
+          b.x += Math.sin(b.wobblePhase) * 0.28;
+
+          if (b.y < -12) {
+            b.y = height + 12;
+            b.x = Math.random() * width;
+          }
+
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(153, 246, 228, ${b.alpha})`;
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        }
+
+        animationId = requestAnimationFrame(renderOceanCanvas);
+      }
+
+      resizeCanvas();
+      initParticles();
+      animationId = requestAnimationFrame(renderOceanCanvas);
+
+      // Pause canvas loop when tab is hidden to save battery
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && animationId) {
+          cancelAnimationFrame(animationId);
+          animationId = null;
+        } else if (!document.hidden && !animationId) {
+          animationId = requestAnimationFrame(renderOceanCanvas);
+        }
+      });
+
+      /* ======================================================================
+         3. GENTLE 3D TILT ON GLASS CARDS
+         ====================================================================== */
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReducedMotion) {
+        document.querySelectorAll('.tilt-card').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            const rotateX = (-y * 5).toFixed(2);
+            const rotateY = (x * 5).toFixed(2);
+            card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+          });
+
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = '';
+          });
+        });
+      }
+
+      /* ======================================================================
+         4. OPT-IN WEB AUDIO API UNDERWATER AMBIENCE & SONAR SYNTHESIS
+         ====================================================================== */
+      const audioToggleBtn = document.getElementById('audioToggle');
+      const audioLabel = document.getElementById('audioLabel');
+
+      let audioCtx = null;
+      let masterGain = null;
+      let isAudioOn = false;
+
+      function initUnderwaterAudio() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+
+        audioCtx = new AudioContext();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0001;
+        masterGain.connect(audioCtx.destination);
+
+        // Create 3 seconds of brown/pink-ish filtered noise for deep underwater rumble
+        const bufferSize = audioCtx.sampleRate * 3;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = output[i];
+          output[i] *= 3.2;
+        }
+
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        // Low-pass filter for muffled submerged acoustics
+        const lowpass = audioCtx.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 135;
+        lowpass.Q.value = 1.2;
+
+        // Subtle LFO to modulate current/swell
+        const lfo = audioCtx.createOscillator();
+        lfo.frequency.value = 0.14;
+        const lfoGain = audioCtx.createGain();
+        lfoGain.gain.value = 45;
+        lfo.connect(lfoGain);
+        lfoGain.connect(lowpass.frequency);
+
+        whiteNoise.connect(lowpass);
+        lowpass.connect(masterGain);
+
+        whiteNoise.start();
+        lfo.start();
+      }
+
+      function playSonarPingSound() {
+        if (!isAudioOn || !audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1180, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 1.1);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 1.65);
+      }
+
+      audioToggleBtn.addEventListener('click', async () => {
+        if (!audioCtx) {
+          initUnderwaterAudio();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+
+        isAudioOn = !isAudioOn;
+        audioToggleBtn.setAttribute('aria-pressed', String(isAudioOn));
+        audioLabel.textContent = isAudioOn ? 'AUDIO: ON' : 'AUDIO: OFF';
+
+        if (masterGain && audioCtx) {
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+          masterGain.gain.exponentialRampToValueAtTime(isAudioOn ? 0.28 : 0.0001, now + 0.45);
+        }
+      });
+
+      /* ======================================================================
+         5. SONAR PING & CLICK-RIPPLE INTERACTION
+         ====================================================================== */
+      const sonarLayer = document.getElementById('sonarLayer');
+      const sonarTriggers = document.querySelectorAll('.sonar-trigger');
+
+      function emitSonarPing(originX, originY, revealTelemetry = true) {
+        // Spawn 2 concentric expanding rings
+        [0, 220].forEach((delay) => {
+          setTimeout(() => {
+            const ring = document.createElement('div');
+            ring.className = 'sonar-ring';
+            ring.style.left = `${originX}px`;
+            ring.style.top = `${originY}px`;
+            sonarLayer.appendChild(ring);
+            ring.addEventListener('animationend', () => ring.remove());
+          }, delay);
+        });
+
+        playSonarPingSound();
+
+        if (revealTelemetry) {
+          document.body.classList.add('sonar-revealed');
+          sonarTriggers.forEach((btn) => btn.classList.add('pinged'));
+        }
+      }
+
+      sonarTriggers.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const rect = btn.getBoundingClientRect();
+          emitSonarPing(rect.left + rect.width / 2, rect.top + rect.height / 2, true);
+        });
+      });
+
+      // Click anywhere in open water (not on buttons/links/cards/tracker) for a subtle sonar ripple
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('a, button, input, select, textarea, .glass-card, .tracker-shell, .modal-backdrop')) return;
+        emitSonarPing(e.clientX, e.clientY, false);
+      });
+
+      /* ======================================================================
+         6. INTERACTIVE SKILLS & LEARNING TRACKER (KANBAN + LOCALSTORAGE)
+         ====================================================================== */
+      const STORAGE_KEY = 'rijuta_learning_tracker_v3';
+
+      function getPriorityForProgress(progress) {
+        if (progress < 40) return 'high';
+        if (progress < 80) return 'medium';
+        return 'low';
+      }
+
+      const DEFAULT_TOPICS = [
+        {
+          id: 't-python',
+          title: 'Python & CLI',
+          category: 'Programming',
+          status: 'learned',
+          priority: 'low',
+          progress: 100,
+          desc: 'Core Python syntax, problem solving, and command-line workflows.',
+          tags: ['python', 'cli']
+        },
+        {
+          id: 't-tools',
+          title: 'Git, GitHub, VS Code & AI Tools',
+          category: 'Tools',
+          status: 'learned',
+          priority: 'low',
+          progress: 100,
+          desc: 'Version control, editors, and AI-assisted development tools.',
+          tags: ['git', 'github', 'vscode', 'cursor', 'antigravity', 'claude']
+        },
+        {
+          id: 't-html-css',
+          title: 'HTML & CSS',
+          category: 'Web Development',
+          status: 'learning',
+          priority: 'medium',
+          progress: 65,
+          desc: 'Semantic HTML5 structure and modern responsive CSS styling.',
+          tags: ['html', 'css']
+        },
+        {
+          id: 't-dsa',
+          title: 'DSA with Python',
+          category: 'Concepts',
+          status: 'learning',
+          priority: 'medium',
+          progress: 45,
+          desc: 'Building algorithmic problem-solving and computational thinking.',
+          tags: ['dsa', 'python', 'computational thinking']
+        },
+        {
+          id: 't-aiml',
+          title: 'AI / ML Foundations',
+          category: 'AI/ML',
+          status: 'learning',
+          priority: 'high',
+          progress: 35,
+          desc: 'Learning NumPy, Pandas, and Scikit-learn for practical ML.',
+          tags: ['numpy', 'pandas', 'scikit-learn']
+        },
+        {
+          id: 't-go',
+          title: 'Go (Golang) Basics',
+          category: 'Programming',
+          status: 'learning',
+          priority: 'high',
+          progress: 25,
+          desc: 'Started exploring Go fundamentals and compiled systems.',
+          tags: ['go', 'basics']
+        },
+      ];
+
+      function loadTopics() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (err) {
+          // Fallback to defaults if storage unavailable
+        }
+        return DEFAULT_TOPICS.map((t) => ({ ...t, tags: [...t.tags] }));
+      }
+
+      function saveTopics() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(topics));
+        } catch (err) {
+          // Ignore quota errors
+        }
+      }
+
+      let topics = loadTopics();
+
+      const skillsFlatGrid = document.getElementById('skillsFlatGrid');
+
+      const trackerTotalPill = document.getElementById('trackerTotalPill');
+      const trackerAvgPill = document.getElementById('trackerAvgPill');
+      const trackerSearch = document.getElementById('trackerSearch');
+      const trackerCategoryFilter = document.getElementById('trackerCategoryFilter');
+
+      const addConceptModal = document.getElementById('addConceptModal');
+      const openAddConceptBtn = document.getElementById('openAddConceptBtn');
+      const closeAddConceptBtn = document.getElementById('closeAddConceptBtn');
+      const cancelAddConceptBtn = document.getElementById('cancelAddConceptBtn');
+      const addConceptForm = document.getElementById('addConceptForm');
+
+      function escapeHTML(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[ch]));
+      }
+
+      function renderTracker() {
+        const query = trackerSearch.value.trim().toLowerCase();
+        const cat = trackerCategoryFilter.value;
+
+        const filtered = topics.filter((t) => {
+          const matchesCat = cat === 'all' || t.category === cat;
+          const matchesQuery =
+            !query ||
+            t.title.toLowerCase().includes(query) ||
+            (t.desc && t.desc.toLowerCase().includes(query)) ||
+            t.tags.some((tag) => tag.toLowerCase().includes(query));
+          return matchesCat && matchesQuery;
+        });
+
+        skillsFlatGrid.innerHTML = '';
+
+        filtered.forEach((topic) => {
+          const statusLabels = { to_learn: 'To Learn', learning: 'Learning', learned: 'Learned' };
+
+          const card = document.createElement('div');
+          card.className = 'skill-card';
+          card.dataset.status = topic.status;
+          card.innerHTML = `
+            <div class="skill-card-top">
+              <div class="skill-title">${escapeHTML(topic.title)}</div>
+              <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+                <span class="status-pill ${escapeHTML(topic.status)}">${escapeHTML(statusLabels[topic.status] || topic.status)}</span>
+                <span class="priority-badge priority-${escapeHTML(topic.priority)}">${escapeHTML(topic.priority)}</span>
+              </div>
+            </div>
+            ${topic.desc ? `<p class="skill-desc">${escapeHTML(topic.desc)}</p>` : ''}
+            <div class="skill-progress-header">
+              <span>Progress</span>
+              <span class="progress-pct">${topic.progress}%</span>
+            </div>
+            <div class="skill-progress-bar">
+              <div class="skill-progress-fill" style="width: ${topic.progress}%"></div>
+            </div>
+            <div class="skill-slider-wrap">
+              <input
+                type="range"
+                class="skill-slider"
+                min="0"
+                max="100"
+                value="${topic.progress}"
+                aria-label="Update progress for ${escapeHTML(topic.title)}"
+              />
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag" style="color: var(--seafoam); border-color: rgba(153,246,228,0.28);">${escapeHTML(topic.category)}</span>
+              ${topic.tags.map((tg) => `<span class="skill-tag">${escapeHTML(tg)}</span>`).join('')}
+            </div>
+            <div class="skill-card-footer">
+              <select class="skill-status-select" aria-label="Change status for ${escapeHTML(topic.title)}">
+                <option value="to_learn" ${topic.status === 'to_learn' ? 'selected' : ''}>To Learn</option>
+                <option value="learning" ${topic.status === 'learning' ? 'selected' : ''}>Learning</option>
+                <option value="learned" ${topic.status === 'learned' ? 'selected' : ''}>Learned</option>
+              </select>
+              <button type="button" class="skill-delete-btn" title="Remove concept" aria-label="Remove ${escapeHTML(topic.title)}">✕</button>
+            </div>
+          `;
+
+          // Live progress slider
+          const slider = card.querySelector('.skill-slider');
+          const pctEl = card.querySelector('.progress-pct');
+          const fillEl = card.querySelector('.skill-progress-fill');
+          const priorityEl = card.querySelector('.priority-badge');
+          const statusPillEl = card.querySelector('.status-pill');
+
+          slider.addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            topic.progress = val;
+            topic.priority = getPriorityForProgress(val);
+            pctEl.textContent = `${val}%`;
+            fillEl.style.width = `${val}%`;
+            priorityEl.textContent = topic.priority;
+            priorityEl.className = `priority-badge priority-${topic.priority}`;
+            updateSummaryStats();
+          });
+
+          slider.addEventListener('change', (e) => {
+            const val = Number(e.target.value);
+            topic.progress = val;
+            topic.priority = getPriorityForProgress(val);
+            if (val === 100 && topic.status !== 'learned') {
+              topic.status = 'learned';
+              saveTopics();
+              renderTracker();
+              return;
+            }
+            if (val > 0 && val < 100 && topic.status === 'to_learn') {
+              topic.status = 'learning';
+              saveTopics();
+              renderTracker();
+              return;
+            }
+            saveTopics();
+          });
+
+          // Status dropdown
+          card.querySelector('.skill-status-select').addEventListener('change', (e) => {
+            topic.status = e.target.value;
+            if (topic.status === 'learned' && topic.progress < 100) topic.progress = 100;
+            if (topic.status === 'to_learn' && topic.progress > 0) topic.progress = 0;
+            topic.priority = getPriorityForProgress(topic.progress);
+            saveTopics();
+            renderTracker();
+          });
+
+          // Delete button
+          card.querySelector('.skill-delete-btn').addEventListener('click', () => {
+            topics = topics.filter((item) => item.id !== topic.id);
+            saveTopics();
+            renderTracker();
+          });
+
+          skillsFlatGrid.appendChild(card);
+        });
+
+        updateSummaryStats();
+      }
+
+      function updateSummaryStats() {
+        const total = topics.length;
+        const avg = total
+          ? Math.round(topics.reduce((sum, t) => sum + t.progress, 0) / total)
+          : 0;
+        trackerTotalPill.textContent = `${total} ${total === 1 ? 'Topic' : 'Topics'}`;
+        trackerAvgPill.textContent = `${avg}% Complete`;
+      }
+
+      trackerSearch.addEventListener('input', renderTracker);
+      trackerCategoryFilter.addEventListener('change', renderTracker);
+
+      function openModal() {
+        addConceptModal.classList.add('open');
+        document.getElementById('conceptTitle').focus();
+      }
+
+      function closeModal() {
+        addConceptModal.classList.remove('open');
+        addConceptForm.reset();
+      }
+
+      openAddConceptBtn.addEventListener('click', openModal);
+      closeAddConceptBtn.addEventListener('click', closeModal);
+      cancelAddConceptBtn.addEventListener('click', closeModal);
+      addConceptModal.addEventListener('click', (e) => {
+        if (e.target === addConceptModal) closeModal();
+      });
+
+      addConceptForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('conceptTitle').value.trim();
+        if (!title) return;
+
+        const category = document.getElementById('conceptCategory').value;
+        const status = document.getElementById('conceptStatus').value;
+        const priority = document.getElementById('conceptPriority').value;
+        let progress = clamp(Number(document.getElementById('conceptProgress').value) || 0, 0, 100);
+        if (status === 'learned') progress = 100;
+        if (status === 'to_learn') progress = 0;
+
+        const tagsRaw = document.getElementById('conceptTags').value;
+        const tags = tagsRaw
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const desc = document.getElementById('conceptDesc').value.trim();
+
+        topics.unshift({
+          id: `t-${Date.now()}`,
+          title,
+          category,
+          status,
+          priority,
+          progress,
+          desc,
+          tags
+        });
+
+        saveTopics();
+        renderTracker();
+        closeModal();
+      });
+
+      renderTracker();
+    })();
+  </script>
+</body>
+</html>
