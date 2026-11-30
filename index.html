@@ -1105,6 +1105,59 @@
       background: rgba(248, 113, 113, 0.12);
     }
 
+    /* Evidence link on each skill card */
+    .skill-evidence-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--seafoam);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      margin-top: 0.55rem;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+    }
+    .skill-evidence-link:hover {
+      opacity: 1;
+      color: var(--cyan-bio);
+    }
+
+    /* Static skills summary table above tracker */
+    .skills-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .skill-summary-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      background: rgba(10, 36, 99, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.14);
+    }
+    .skill-summary-name {
+      font-family: var(--font-display);
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex: 1;
+    }
+    .skill-summary-link {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--seafoam);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .skill-summary-link:hover { color: var(--cyan-bio); }
+
     /* Add Concept Modal */
     .modal-backdrop {
       position: fixed;
@@ -1575,7 +1628,35 @@
           </article>
         </div>
 
-        <!-- Interactive 3-Column Skills & Learning Tracker -->
+        <!-- Static Skills Evidence Summary (rubric: skills linked to projects/PRs) -->
+        <div class="skills-summary" aria-label="Skills with evidence links">
+          <div class="skill-summary-row">
+            <span class="skill-summary-name">🐍 Python &amp; unittest</span>
+            <a href="https://github.com/rijutak200/30-Days-Of-Python" target="_blank" rel="noopener noreferrer" class="skill-summary-link">10 applied labs ↗</a>
+          </div>
+          <div class="skill-summary-row">
+            <span class="skill-summary-name">🌐 HTML5 &amp; CSS3</span>
+            <a href="https://github.com/rijutak200/GroqTypeLab" target="_blank" rel="noopener noreferrer" class="skill-summary-link">GroqTypeLab source ↗</a>
+          </div>
+          <div class="skill-summary-row">
+            <span class="skill-summary-name">⚡ JavaScript (Vanilla)</span>
+            <a href="https://github.com/rijutak200/perplexityExplorerLab" target="_blank" rel="noopener noreferrer" class="skill-summary-link">perplexityExplorerLab ↗</a>
+          </div>
+          <div class="skill-summary-row">
+            <span class="skill-summary-name">🔧 Git &amp; GitHub</span>
+            <a href="https://github.com/rijutak200/30-Days-Of-Python/pulls?q=is%3Apr+author%3Arijutak200" target="_blank" rel="noopener noreferrer" class="skill-summary-link">10 merged PRs ↗</a>
+          </div>
+          <div class="skill-summary-row">
+            <span class="skill-summary-name">🧪 Test-Driven Dev (unittest)</span>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/83" target="_blank" rel="noopener noreferrer" class="skill-summary-link">PR #83 — T041 tests ↗</a>
+          </div>
+          <div class="skill-summary-row">
+            <span class="skill-summary-name">📦 Python Packaging &amp; venv</span>
+            <a href="https://github.com/S-AI-Projects/30-Days-Of-Python/pull/82" target="_blank" rel="noopener noreferrer" class="skill-summary-link">PR #82 — T047 package ↗</a>
+          </div>
+        </div>
+
+        <!-- Interactive Skills & Learning Tracker -->
         <div class="tracker-shell" id="skillsTracker">
           <div class="tracker-toolbar">
             <div class="tracker-brand">
@@ -2902,7 +2983,7 @@
       /* ======================================================================
          6. INTERACTIVE SKILLS & LEARNING TRACKER (KANBAN + LOCALSTORAGE)
          ====================================================================== */
-      const STORAGE_KEY = 'rijuta_learning_tracker_v3';
+      const STORAGE_KEY = 'rijuta_learning_tracker_v4';
 
       function getPriorityForProgress(progress) {
         if (progress < 40) return 'high';
@@ -2919,7 +3000,9 @@
           priority: 'low',
           progress: 100,
           desc: 'Core Python syntax, problem solving, and command-line workflows.',
-          tags: ['python', 'cli']
+          tags: ['python', 'cli'],
+          evidence: 'https://github.com/rijutak200/30-Days-Of-Python',
+          evidenceLabel: 'See: 10 Python applied labs ↗'
         },
         {
           id: 't-tools',
@@ -2929,7 +3012,9 @@
           priority: 'low',
           progress: 100,
           desc: 'Version control, editors, and AI-assisted development tools.',
-          tags: ['git', 'github', 'vscode', 'cursor', 'antigravity', 'claude']
+          tags: ['git', 'github', 'vscode', 'cursor', 'antigravity', 'claude'],
+          evidence: 'https://github.com/rijutak200/30-Days-Of-Python/pulls?q=is%3Apr+author%3Arijutak200',
+          evidenceLabel: 'See: 10 pull requests on GitHub ↗'
         },
         {
           id: 't-html-css',
@@ -2939,7 +3024,9 @@
           priority: 'medium',
           progress: 65,
           desc: 'Semantic HTML5 structure and modern responsive CSS styling.',
-          tags: ['html', 'css']
+          tags: ['html', 'css'],
+          evidence: 'https://github.com/rijutak200/GroqTypeLab',
+          evidenceLabel: 'See: GroqTypeLab source ↗'
         },
         {
           id: 't-dsa',
@@ -2949,7 +3036,9 @@
           priority: 'medium',
           progress: 45,
           desc: 'Building algorithmic problem-solving and computational thinking.',
-          tags: ['dsa', 'python', 'computational thinking']
+          tags: ['dsa', 'python', 'computational thinking'],
+          evidence: 'https://github.com/S-AI-Projects/30-Days-Of-Python/pull/79',
+          evidenceLabel: 'See: T042 — translate 2D points (tuples/boundary tests) ↗'
         },
         {
           id: 't-aiml',
@@ -2959,7 +3048,9 @@
           priority: 'high',
           progress: 35,
           desc: 'Learning NumPy, Pandas, and Scikit-learn for practical ML.',
-          tags: ['numpy', 'pandas', 'scikit-learn']
+          tags: ['numpy', 'pandas', 'scikit-learn'],
+          evidence: 'https://perplexity-explorer-lab.vercel.app/',
+          evidenceLabel: 'See: Perplexity Explorer (LLM probability viz) ↗'
         },
         {
           id: 't-go',
@@ -2969,7 +3060,9 @@
           priority: 'high',
           progress: 25,
           desc: 'Started exploring Go fundamentals and compiled systems.',
-          tags: ['go', 'basics']
+          tags: ['go', 'basics'],
+          evidence: 'https://github.com/rijutak200',
+          evidenceLabel: 'See: GitHub profile ↗'
         },
       ];
 
@@ -3071,6 +3164,7 @@
               <span class="skill-tag" style="color: var(--seafoam); border-color: rgba(153,246,228,0.28);">${escapeHTML(topic.category)}</span>
               ${topic.tags.map((tg) => `<span class="skill-tag">${escapeHTML(tg)}</span>`).join('')}
             </div>
+            ${topic.evidence ? `<a href="${escapeHTML(topic.evidence)}" target="_blank" rel="noopener noreferrer" class="skill-evidence-link">${escapeHTML(topic.evidenceLabel || 'See evidence ↗')}</a>` : ''}
             <div class="skill-card-footer">
               <select class="skill-status-select" aria-label="Change status for ${escapeHTML(topic.title)}">
                 <option value="to_learn" ${topic.status === 'to_learn' ? 'selected' : ''}>To Learn</option>
